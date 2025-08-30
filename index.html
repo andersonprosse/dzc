@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quadrados dinâmicos</title>
+  <style>
+    body { font-family: system-ui, Arial; padding: 24px }
+    .wrap { display: flex; gap: 10px; align-items: center }
+    .quadrado {
+      width: 25px; height: 25px; background: red; border-radius: 4px;
+      display: inline-block; border: 1px solid #999;
+    }
+    .legend { font-size: 14px; opacity: .8 }
+  </style>
+</head>
+<body>
+  <h1>Quadrados dinâmicos</h1>
+  <div class="wrap">
+    <div id="q1" class="quadrado" title="quadrado1"></div>
+    <div id="q2" class="quadrado" title="quadrado2"></div>
+    <div id="q3" class="quadrado" title="quadrado3"></div>
+    <div id="q4" class="quadrado" title="quadrado4"></div>
+    <span class="legend">0 = verde | 1 = vermelho</span>
+  </div>
+
+  <script>
+    // 👉 Durante desenvolvimento local (ou no Vercel), use 'dados.json'.
+    // 👉 Quando for testar com Google Sheets, troque para a URL do OpenSheet.
+    let URL_DADOS = 'dados.json';
+    // Ex.: URL_DADOS = 'https://opensheet.elk.sh/SEU_ID/NOME_DA_ABA';
+
+    async function atualizarQuadrados() {
+      try {
+        const res = await fetch(URL_DADOS + '?_ts=' + Date.now()); // evita cache
+        const dados = await res.json();
+        const item = Array.isArray(dados) ? dados[0] : dados;
+
+        ['1','2','3','4'].forEach(n => {
+          const v = String(item['quadrado'+n] ?? '1').trim();
+          const el = document.getElementById('q'+n);
+          el.style.backgroundColor = (v === '0') ? 'green' : 'red';
+          el.setAttribute('data-valor', v);
+        });
+      } catch (e) {
+        console.error('Erro ao carregar dados:', e);
+      }
+    }
+
+    atualizarQuadrados();
+    // Atualiza a cada 5s (opcional)
+    setInterval(atualizarQuadrados, 5000);
+  </script>
+</body>
+</html>
